@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CONSOLE · FIXTURE · PC HARDWARE | 박세환 (PARK SEHWAN)</title>
+<style>
+  :root {
+    --bg: #080809;
+    --surface: rgba(17, 17, 21, 0.86);
+    --surface-amber: rgba(26, 22, 14, 0.90);
+    --nav-bg: rgba(8, 8, 9, 0.86);
+    --text: #f3f3f1;
+    --muted: #a0a0aa;
+    --dim: #6e6e7a;
+    --line: rgba(255, 255, 255, 0.11);
+    --accent: #d9a036;
+    --accent-soft: rgba(217, 160, 54, 0.13);
+    --accent-border: rgba(217, 160, 54, 0.44);
+    --pc: #76afe4;
+    --pc-soft: rgba(118, 175, 228, 0.12);
+    --pc-border: rgba(118, 175, 228, 0.42);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ================= TOPBAR ================= */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 62px;
+    padding: 0 40px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    text-decoration: none; color: var(--text);
+  }
+  .brand-badge {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--text); color: var(--bg);
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name { font-size: 14.5px; font-weight: 700; }
+  .brand-role { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .top-nav { display: flex; align-items: center; gap: 22px; }
+  .top-nav a {
+    font-size: 13px; color: var(--muted); text-decoration: none;
+    transition: color 0.2s ease; position: relative;
+  }
+  .top-nav a:hover, .top-nav a.active { color: var(--text); font-weight: 600; }
+  .top-nav a.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -6px;
+    height: 1.5px; background: var(--accent);
+  }
+
+  /* ================= PAGE CONTAINER ================= */
+  .page-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1220px;
+    margin: 0 auto;
+    padding: 96px 40px 100px 40px;
+  }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--accent);
+    text-decoration: none; margin-bottom: 14px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .back-link:hover { opacity: 0.85; transform: translateX(-2px); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em;
+    padding: 4px 11px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid var(--accent-border);
+    color: var(--accent);
+  }
+  .pill.solid {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b0b0c;
+  }
+  .pill.pc {
+    background: var(--pc-soft);
+    border-color: var(--pc-border);
+    color: var(--pc);
+  }
+  .pill.gray {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--line);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+  /* ================= HEADER ================= */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+  .page-title {
+    font-size: clamp(23px, 2.8vw, 31px);
+    font-weight: 800;
+    line-height: 1.26;
+    letter-spacing: -0.02em;
+    margin-top: 9px;
+  }
+  .page-sub {
+    font-size: 13.8px;
+    color: var(--muted);
+    margin-top: 7px;
+    line-height: 1.62;
+  }
+
+  /* ================= CATEGORY SECTION BLOCKS ================= */
+  .hw-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+  }
+
+  .hw-panel {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 24px 26px 26px 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .hw-panel.amber {
+    background: linear-gradient(160deg, rgba(217, 160, 54, 0.07) 0%, var(--surface) 45%);
+    border-color: var(--accent-border);
+  }
+  .hw-panel.pc-theme {
+    background: linear-gradient(160deg, rgba(118, 175, 228, 0.06) 0%, var(--surface) 45%);
+    border-color: var(--pc-border);
+  }
+
+  .hw-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--line);
+  }
+  .hw-head-left {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .hw-title {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+    color: var(--text);
+  }
+  .hw-summary {
+    font-size: 13.2px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .hw-points {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .hw-point {
+    font-size: 12px;
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    padding: 5px 11px;
+    border-radius: 7px;
+  }
+  .hw-point::before {
+    content: "• ";
+    color: var(--accent);
+    font-weight: 900;
+  }
+  .hw-panel.pc-theme .hw-point::before {
+    color: var(--pc);
+  }
+
+  /* ================= 4:3 PHOTO GRID (3 COLUMNS) ================= */
+  .grid-43-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .photo-slot {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px dashed rgba(217, 160, 54, 0.42);
+    background:
+      radial-gradient(ellipse 65% 85% at 50% 0%, rgba(217, 160, 54, 0.13), transparent 72%),
+      rgba(13, 14, 18, 0.94);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .photo-slot.pc-slot {
+    border-color: var(--pc-border);
+    background:
+      linear-gradient(rgba(118, 175, 228, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(118, 175, 228, 0.05) 1px, transparent 1px),
+      rgba(12, 15, 21, 0.95);
+    background-size: 24px 24px;
+  }
+  .photo-slot.loaded {
+    border-style: solid;
+    border-color: var(--line);
+    background: #0d0d11;
+  }
+  .photo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .photo-placeholder {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 16px;
+    text-align: center;
+  }
+  .photo-slot.loaded .photo-placeholder { display: none; }
+  .ph-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 3.5px 11px;
+    border-radius: 999px;
+  }
+  .photo-slot.pc-slot .ph-badge {
+    color: var(--pc);
+    background: var(--pc-soft);
+    border-color: var(--pc-border);
+  }
+  .ph-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+  .photo-cap {
+    position: absolute;
+    left: 12px;
+    bottom: 10px;
+    z-index: 3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: rgba(243, 243, 241, 0.88);
+    background: rgba(8, 8, 9, 0.78);
+    backdrop-filter: blur(6px);
+    padding: 3.5px 9px;
+    border-radius: 5px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+
+  /* 3개 사진 아래 3줄 적는 칸 */
+  .hw-note-box {
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(11, 11, 14, 0.78);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .hw-panel.amber .hw-note-box {
+    border-color: rgba(217, 160, 54, 0.34);
+    background: linear-gradient(155deg, rgba(217, 160, 54, 0.06) 0%, rgba(11, 11, 14, 0.84) 65%);
+  }
+  .hw-note-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+  }
+  .hw-note-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .hw-note-list li {
+    font-size: 13px;
+    color: var(--muted);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.58;
+  }
+  .hw-note-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .hw-note-list li strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* 3rd Slot in PC Hardware Row: Spec & Tools Card (matches 4:3 card height seamlessly) */
+  .spec-side-card {
+    border-radius: 12px;
+    border: 1px solid var(--pc-border);
+    background: linear-gradient(155deg, rgba(118, 175, 228, 0.09) 0%, rgba(15, 16, 21, 0.94) 68%);
+    padding: 20px 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .spec-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--pc);
+    margin-bottom: 4px;
+  }
+  .spec-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .bullet-list li {
+    font-size: 12.4px;
+    color: var(--muted);
+    padding-left: 13px;
+    position: relative;
+    line-height: 1.55;
+  }
+  .bullet-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 7px;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: var(--pc);
+  }
+  .bullet-list li strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+  .tool-bar {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: var(--dim);
+    line-height: 1.5;
+  }
+
+  /* ================= BOTTOM NAV ================= */
+  .bottom-nav {
+    margin-top: 38px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .bottom-nav a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 220px;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .bottom-nav a.next { text-align: right; }
+  .bottom-nav a .lbl {
+    font-size: 10.5px;
+    color: var(--dim);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .bottom-nav a:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 960px) {
+    .topbar { padding: 0 20px; }
+    .brand-role { display: none; }
+    .page-wrap { padding: 84px 20px 76px 20px; }
+    .grid-43-3 { grid-template-columns: repeat(2, 1fr); }
+    .spec-side-card { grid-column: 1 / -1; }
+  }
+  @media (max-width: 600px) {
+    .top-nav { gap: 12px; }
+    .top-nav a { font-size: 12px; }
+    .hw-panel { padding: 18px 16px; }
+    .grid-43-3 { grid-template-columns: 1fr; }
+    .bottom-nav a { width: 100%; }
+    .bottom-nav a.next { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 상단 네비게이션 -->
+  <header class="topbar">
+    <a class="brand" href="../index.html#sec-cover">
+      <span class="brand-badge">SH</span>
+      <span class="brand-name">박세환</span>
+      <span class="brand-role">Stage Lighting &amp; Console Operator</span>
+    </a>
+    <nav class="top-nav">
+      <a href="../index.html#sec-profile" class="active">Work</a>
+      <a href="../index.html#sec-career">Career</a>
+      <a href="../index.html#sec-projects">Projects</a>
+      <a href="../index.html#sec-field">Field</a>
+      <a href="../index.html#sec-contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap">
+    <a class="back-link" href="../index.html#sec-profile">← WORK 목록으로</a>
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+      <div>
+        <span class="pill">UNIT 03 // CONSOLE · FIXTURE · PC HARDWARE</span>
+        <h1 class="page-title">콘솔 수리 · 조명기 정비 · 컴퓨터 하드웨어 조립 및 수리</h1>
+        <p class="page-sub">조명 콘솔·무대 기구 분해 수리부터 3D 프리비즈용 커스텀 PC 조립 및 고장 진단까지 직접 대응하는 하드웨어 정비 역량</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill solid">REPAIR &amp; BUILD</span>
+        <span class="pill gray">콘솔 분해·수리 (3)</span>
+        <span class="pill gray">조명기 수리 (6)</span>
+        <span class="pill pc">PC 조립·수리 (2)</span>
+      </div>
+    </div>
+
+    <div class="hw-sections">
+
+      <!-- =========================================================
+           01. 조명 콘솔 분해 · 수리 (4:3 사진 3장)
+           ========================================================= -->
+      <section class="hw-panel amber">
+        <div class="hw-head">
+          <div class="hw-head-left">
+            <span class="pill solid" style="align-self:flex-start;">01 · CONSOLE REPAIR</span>
+            <h2 class="hw-title">조명 콘솔 분해 · 점검 및 수리</h2>
+            <p class="hw-summary">grandMA2 카피 조명 콘솔 내부를 직접 분해해 4핀 파워 서플라이, 보드 접점, 페이더·엔코더·DMX 출력 포트를 점검하고 복구합니다.</p>
+          </div>
+          <div class="hw-points">
+            <span class="hw-point">콘솔 분해 정비</span>
+            <span class="hw-point">4핀 파워 체크</span>
+          </div>
+        </div>
+
+        <!-- ★ images 폴더에 work3-1.jpg, work3-2.jpg, work3-3.jpg 넣으면 자동 표시 -->
+        <div class="grid-43-3">
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-1.jpg" alt="콘솔 내부 분해 정비" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">CONSOLE 01 · ../images/work3-1.jpg</span>
+              <span class="ph-desc">4:3 · 콘솔 내부 분해 · 보드 점검</span>
+            </div>
+            <span class="photo-cap">01 · CONSOLE DISASSEMBLY</span>
+          </div>
+
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-2.jpg" alt="콘솔 4핀 파워 서플라이 점검" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">CONSOLE 02 · ../images/work3-2.jpg</span>
+              <span class="ph-desc">4:3 · 4핀 파워 · 전원부 계측</span>
+            </div>
+            <span class="photo-cap">02 · POWER 4-PIN CHECK</span>
+          </div>
+
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-3.jpg" alt="콘솔 페이더 및 입출력 테스트" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">CONSOLE 03 · ../images/work3-3.jpg</span>
+              <span class="ph-desc">4:3 · 조립 마감 · 동작/출력 테스트</span>
+            </div>
+            <span class="photo-cap">03 · POWER TEST</span>
+          </div>
+        </div>
+
+        <!-- ★ 콘솔 수리 3줄 설명 칸 (VS Code에서 여기 3줄만 수정하세요) -->
+        <div class="hw-note-box">
+          <div class="hw-note-kicker">CONSOLE REPAIR NOTE</div>
+          <ul class="hw-note-list">
+            <li><strong>내부 분해 · 정비:</strong> grandMA2 카피 콘솔 분해 후 내부 먼지 클리닝 및 메인보드·커넥터 접점 점검</li>
+            <li><strong>전원부 · 4핀 체크:</strong> 파워 서플라이 4핀 출력 전압 및 전원 라인 이상 여부 확인</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           02. 무대 조명기 점검 · 수리 (4:3 사진 3장)
+           ========================================================= -->
+      <section class="hw-panel">
+        <div class="hw-head">
+          <div class="hw-head-left">
+            <span class="pill" style="align-self:flex-start;">02 · FIXTURE REPAIR</span>
+            <h2 class="hw-title">무대 조명기 점검 · 정비 및 수리</h2>
+            <p class="hw-summary">무빙헤드·LED 픽스처 내부의 팬·센서·벨트 구동부와 , DMX 보드·배선 불량을 점검하고 콘솔로 전 채널 정상 동작을 검증합니다.</p>
+          </div>
+          <div class="hw-points">
+            <span class="hw-point">빔·스팟 분해 정비</span>
+            <span class="hw-point">DMX 테스터 검증</span>
+          </div>
+        </div>
+
+        <!-- ★ images 폴더에 work3-4.jpg ~ work3-6.jpg(윗줄), work3-9.jpg ~ work3-11.jpg(아랫줄) 넣으면 자동 표시 -->
+        <div class="grid-43-3">
+          <!-- 윗줄 3장 -->
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-4.jpg" alt="무빙라이트 및 조명기 분해" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">FIXTURE 01 · ../images/work3-4.jpg</span>
+              <span class="ph-desc">4:3 · 빔·스팟 내부 분해 정비</span>
+            </div>
+            <span class="photo-cap">04 · FIXTURE DISASSEMBLY</span>
+          </div>
+
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-5.jpg" alt="조명기 SMPS 및 보드 수리" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">FIXTURE 02 · ../images/work3-5.jpg</span>
+              <span class="ph-desc">4:3 · SMPS 전원부 · DMX 보드 점검</span>
+            </div>
+            <span class="photo-cap">05 · LENS & GEAR MODULE</span>
+          </div>
+
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-6.jpg" alt="조명기 DMX 채널 테스트" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">FIXTURE 03 · ../images/work3-6.jpg</span>
+              <span class="ph-desc">4:3 · DMX 테스터 · 전 채널 동작 확인</span>
+            </div>
+            <span class="photo-cap">06 · GOBO / COLOR WHEEL</span>
+          </div>
+
+          <!-- 아랫줄 3장 -->
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-9.jpg" alt="조명기 추가 사진 4" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">FIXTURE 04 · ../images/work3-9.jpg</span>
+              <span class="ph-desc">4:3 · 추가 정비 사진 4</span>
+            </div>
+            <span class="photo-cap">07 · COVER TEARDOWN</span>
+          </div>
+
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-10.jpg" alt="조명기 추가 사진 5" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">FIXTURE 05 · ../images/work3-10.jpg</span>
+              <span class="ph-desc">4:3 · 추가 정비 사진 5</span>
+            </div>
+            <span class="photo-cap">08 · DMX SIGNAL TEST</span>
+          </div>
+
+          <div class="photo-slot">
+            <img data-photo-src="../images/work3-11.jpg" alt="조명기 추가 사진 6" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">FIXTURE 06 · ../images/work3-11.jpg</span>
+              <span class="ph-desc">4:3 · 추가 정비 사진 6</span>
+            </div>
+            <span class="photo-cap">09 · LAMP & FAN CHECK</span>
+          </div>
+        </div>
+
+        <!-- ★ 조명기 수리 3줄 설명 칸 (VS Code에서 여기 3줄만 수정하세요) -->
+        <div class="hw-note-box">
+          <div class="hw-note-kicker">FIXTURE REPAIR NOTE</div>
+          <ul class="hw-note-list">
+            <li><strong>기구 분해 · 클리닝:</strong> 무빙헤드·LED 픽스처 내부 팬, 센서, 벨트 및 광학계 먼지 제거와 구동부 점검</li>
+            <li><strong>전 채널 동작 검증:</strong> 수리 후 콘솔로 Pan/Tilt·컬러·디머 전 채널 응답 이상 없음 확인</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           03. 컴퓨터 하드웨어 조립 · 수리 (4:3 사진 2장 + 스펙/장비 카드 1칸)
+           ========================================================= -->
+      <section class="hw-panel pc-theme">
+        <div class="hw-head">
+          <div class="hw-head-left">
+            <span class="pill pc" style="align-self:flex-start;">03 · PC HARDWARE &amp; BUILD</span>
+            <h2 class="hw-title">컴퓨터 하드웨어 조립 · 진단 및 수리</h2>
+            <p class="hw-summary">Depence R4 · Capture · UE5 등 3D 프리비즈용 고성능 커스텀 워크스테이션을 직접 설계·조립하며, PC 부팅·전원·발열 이상을 자가 진단하고 수리합니다.</p>
+          </div>
+          <div class="hw-points">
+            <span class="hw-point">3D 워크스테이션 조립</span>
+            <span class="hw-point">SFF / 쿨링 최적화</span>
+            <span class="hw-point">부품 진단 · 수리</span>
+          </div>
+        </div>
+
+        <!-- ★ images 폴더에 work3-7.jpg, work3-8.jpg 넣으면 자동 표시 (오른쪽 3번째 칸은 스펙 카드로 4:3 비율 완벽 정렬) -->
+        <div class="grid-43-3">
+          <div class="photo-slot pc-slot">
+            <img data-photo-src="../images/work3-7.jpg" alt="커스텀 워크스테이션 PC 조립" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">PC 01 · ../images/work3-7.jpg</span>
+              <span class="ph-desc">4:3 · 3D 프리비즈 커스텀 PC 조립</span>
+            </div>
+            <span class="photo-cap">10 · CUSTOM WORKSTATION</span>
+          </div>
+
+          <div class="photo-slot pc-slot">
+            <img data-photo-src="../images/work3-8.jpg" alt="컴퓨터 하드웨어 점검 및 수리" loading="lazy" decoding="async">
+            <div class="photo-placeholder">
+              <span class="ph-badge">PC 02 · ../images/work3-8.jpg</span>
+              <span class="ph-desc">4:3 · 하드웨어 부품 정비 · 세팅</span>
+            </div>
+            <span class="photo-cap">11 · HARDWARE REPAIR</span>
+          </div>
+
+          <aside class="spec-side-card">
+            <div>
+              <div class="spec-kicker">BUILD &amp; DIAGNOSTIC CAPABILITY</div>
+              <h3 class="spec-title">하드웨어 트러블슈팅 &amp; 보유 계측 공구</h3>
+            </div>
+            <ul class="bullet-list">
+              <li><strong>맞춤 워크스테이션:</strong> 3D 렌더링·쇼파일 운용용 고성능 SFF/미들타워 PC 직접 구성</li>
+              <li><strong>고장 원인 분리:</strong> 파워·보드·RAM·GPU·쿨링 이상 부품 단위 진단 및 교체 복구</li>
+              <li><strong>현장 즉각 대응:</strong> 장비가 멈춰도 외주 대기 없이 직접 분해·점검으로 복구 시간 단축</li>
+            </ul>
+            <div class="tool-bar">
+              TOOLS · DMX 신호 테스터 · 정밀 공구
+            </div>
+          </aside>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- 하단 이전/다음 이동 -->
+    <nav class="bottom-nav">
+      <a href="work2.html">
+        <span class="lbl">← 이전 항목</span>
+        <span>UNIT 02 · 3D Visualizer &amp; viz-key</span>
+      </a>
+      <a href="../index.html#sec-profile" class="next">
+        <span class="lbl">돌아가기 →</span>
+        <span>WORK 목록으로</span>
+      </a>
+    </nav>
+  </main>
+
+<script>
+  /* 사진 칸 자동 로더 (.jpg / .JPG / .jpeg / .png 자동 폴백, 파일 없으면 플레이스홀더 유지) */
+  document.querySelectorAll(".photo-slot img[data-photo-src]").forEach(img => {
+    const primary = img.getAttribute("data-photo-src");
+    const stem = primary.replace(/\.[^.]+$/, "");
+    const candidates = [primary, `${stem}.JPG`, `${stem}.jpeg`, `${stem}.png`];
+    let idx = 0;
+
+    img.onload = () => {
+      img.style.display = "block";
+      img.parentElement.classList.add("loaded");
+    };
+    img.onerror = () => {
+      idx++;
+      if (idx < candidates.length) {
+        img.src = candidates[idx];
+      } else {
+        img.style.display = "none";
+      }
+    };
+    img.src = candidates[0];
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CONSOLE &amp; PROGRAMMING — grandMA3 · MA2 | 박세환 (PARK SEHWAN)</title>
+<style>
+  :root {
+    --bg: #080809;
+    --surface: rgba(17, 17, 21, 0.84);
+    --surface-amber: rgba(26, 22, 14, 0.88);
+    --nav-bg: rgba(8, 8, 9, 0.86);
+    --text: #f3f3f1;
+    --muted: #a0a0aa;
+    --dim: #6e6e7a;
+    --line: rgba(255, 255, 255, 0.11);
+    --accent: #d9a036;
+    --accent-soft: rgba(217, 160, 54, 0.13);
+    --accent-border: rgba(217, 160, 54, 0.44);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ================= TOPBAR ================= */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 62px;
+    padding: 0 40px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    text-decoration: none; color: var(--text);
+  }
+  .brand-badge {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--text); color: var(--bg);
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name { font-size: 14.5px; font-weight: 700; }
+  .brand-role { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .top-nav { display: flex; align-items: center; gap: 22px; }
+  .top-nav a {
+    font-size: 13px; color: var(--muted); text-decoration: none;
+    transition: color 0.2s ease; position: relative;
+  }
+  .top-nav a:hover, .top-nav a.active { color: var(--text); font-weight: 600; }
+  .top-nav a.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -6px;
+    height: 1.5px; background: var(--accent);
+  }
+
+  /* ================= PAGE CONTAINER ================= */
+  .page-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 96px 40px 100px 40px;
+  }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--accent);
+    text-decoration: none; margin-bottom: 16px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .back-link:hover { opacity: 0.85; transform: translateX(-2px); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em;
+    padding: 4px 11px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid var(--accent-border);
+    color: var(--accent);
+  }
+  .pill.solid {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b0b0c;
+  }
+  .pill.gray {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--line);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+  /* ================= HERO HEADER ================= */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 34px;
+  }
+  .page-title {
+    font-size: clamp(24px, 3vw, 32px);
+    font-weight: 800;
+    line-height: 1.26;
+    letter-spacing: -0.02em;
+    margin-top: 10px;
+  }
+  .page-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 8px;
+    line-height: 1.65;
+  }
+
+  /* Section Titles */
+  .sec-block { margin-bottom: 34px; }
+  .sec-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .sec-title {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-bottom: 14px;
+  }
+
+  /* ================= 01. 4-STEP PIPELINE ================= */
+  .pipeline-grid {
+    display: grid;
+    grid-template-columns: 1fr 22px 1fr 22px 1fr 22px 1fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .step-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .step-card.amber {
+    background: linear-gradient(155deg, rgba(217, 160, 54, 0.09) 0%, var(--surface) 65%);
+    border-color: var(--accent-border);
+  }
+  .step-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .step-num {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+  }
+  .step-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .step-desc {
+    font-size: 12.4px;
+    color: var(--muted);
+    line-height: 1.62;
+    margin-top: 2px;
+  }
+  .pipe-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 800;
+    user-select: none;
+  }
+
+  /* ================= 02. PHOTO SLOTS (1 + 2) ================= */
+  .photo-slot {
+    width: 100%;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px dashed rgba(217, 160, 54, 0.42);
+    background:
+      radial-gradient(ellipse 60% 90% at 50% 0%, rgba(217, 160, 54, 0.14), transparent 72%),
+      rgba(15, 15, 19, 0.92);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .photo-slot.main {
+    aspect-ratio: 21 / 8.8;
+    margin-bottom: 16px;
+  }
+  .photo-slot.sub {
+    aspect-ratio: 16 / 9;
+  }
+  .photo-slot.loaded {
+    border-style: solid;
+    border-color: var(--line);
+    background: #0d0d11;
+  }
+  .photo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    position: relative;
+    z-index: 2;
+  }
+  .photo-placeholder {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 18px;
+    text-align: center;
+  }
+  .photo-slot.loaded .photo-placeholder { display: none; }
+  .ph-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .ph-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .photo-cap {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    z-index: 3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: rgba(243, 243, 241, 0.88);
+    background: rgba(8, 8, 9, 0.76);
+    backdrop-filter: blur(6px);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .photo-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  /* ================= 03. FIELD CAPABILITY CARDS (MA3 vs MA2) ================= */
+  .cap-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  .cap-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .cap-card.amber {
+    background: linear-gradient(155deg, rgba(217, 160, 54, 0.08) 0%, var(--surface) 60%);
+    border-color: var(--accent-border);
+  }
+  .cap-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .cap-ex {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .cap-card.amber .cap-ex { color: var(--accent); }
+  .cap-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .cap-env {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 4px;
+  }
+  .cap-divider {
+    height: 1px;
+    background: var(--line);
+  }
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .bullet-list li {
+    font-size: 13px;
+    color: var(--muted);
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.62;
+  }
+  .bullet-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .bullet-list li strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* ================= 04. BOTTOM 3-COL SPEC BAR ================= */
+  .spec-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .spec-item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 15px 18px;
+  }
+  .spec-item.amber {
+    background: var(--surface-amber);
+    border-color: var(--accent-border);
+  }
+  .spec-k {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+  .spec-v {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  /* ================= BOTTOM NAV ================= */
+  .bottom-nav {
+    margin-top: 38px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .bottom-nav a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 210px;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .bottom-nav a.next { text-align: right; }
+  .bottom-nav a .lbl {
+    font-size: 10.5px;
+    color: var(--dim);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .bottom-nav a:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 980px) {
+    .topbar { padding: 0 20px; }
+    .brand-role { display: none; }
+    .page-wrap { padding: 84px 20px 76px 20px; }
+    .pipeline-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .pipe-arrow { display: none; }
+    .photo-grid-2, .cap-grid, .spec-bar { grid-template-columns: 1fr; }
+    .photo-slot.main { aspect-ratio: 16 / 9; }
+  }
+  @media (max-width: 560px) {
+    .top-nav { gap: 12px; }
+    .top-nav a { font-size: 12px; }
+    .pipeline-grid { grid-template-columns: 1fr; }
+    .bottom-nav a { width: 100%; }
+    .bottom-nav a.next { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 상단 네비게이션 -->
+  <header class="topbar">
+    <a class="brand" href="../index.html#sec-cover">
+      <span class="brand-badge">SH</span>
+      <span class="brand-name">박세환</span>
+      <span class="brand-role">Stage Lighting &amp; Console Operator</span>
+    </a>
+    <nav class="top-nav">
+      <a href="../index.html#sec-profile" class="active">Work</a>
+      <a href="../index.html#sec-career">Career</a>
+      <a href="../index.html#sec-projects">Projects</a>
+      <a href="../index.html#sec-field">Field</a>
+      <a href="../index.html#sec-contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap">
+    <a class="back-link" href="../index.html#sec-profile">← WORK 목록으로</a>
+
+    <!-- 헤더 -->
+    <div class="page-header">
+      <div>
+        <span class="pill">UNIT 01 // CONSOLE &amp; PROGRAMMING</span>
+        <h1 class="page-title">grandMA3 · grandMA2 실무 운용 및 프로그래밍 역량</h1>
+        <p class="page-sub">WORLD DJ FESTIVAL(MA3) · COUNTDOWN FANTASY(MA3) · 잔다리 페스타(MA2)현장 기준 — 쇼파일 세팅부터 본공연 라이브 버스킹까지</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill gray">grandMA3</span>
+        <span class="pill gray">grandMA2</span>
+        <span class="pill gray">SACN</span>
+        <span class="pill gray">Macro</span>
+      </div>
+    </div>
+
+    <!-- 01. 4단계 콘솔 작업 파이프라인 -->
+    <section class="sec-block">
+      <div class="sec-kicker">01 · CONSOLE WORKFLOW (4 STEPS)</div>
+      <div class="pipeline-grid">
+        <div class="step-card amber">
+          <div class="step-num">STEP 01</div>
+          <div class="step-title">도면 패치 · 선재 설계</div>
+          <p class="step-desc">도면 어드레스 · 유니버스 배정<br>기구 수량 · 라인 분배 설계<br>신호 · 전원 선재 리스트 정리</p>
+        </div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="step-card">
+          <div class="step-num">STEP 02</div>
+          <div class="step-title">쇼파일 · 매크로 구성</div>
+          <p class="step-desc">Layout View · 프리셋 정리<br>MA3 Phaser · Recipe · MATricks<br>반복 작업 단축용 Macro 구축</p>
+        </div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="step-card">
+          <div class="step-num">STEP 03</div>
+          <div class="step-title">리허설 · 현장 포지션 수정</div>
+          <p class="step-desc">포지션 · 컬러 · 큐 타임 보정<br>디자이너 의도 반영 업데이트<br>MA-Net 세션 · DMX 출력 점검</p>
+        </div>
+        <div class="pipe-arrow" aria-hidden="true">→</div>
+        <div class="step-card amber">
+          <div class="step-num">STEP 04</div>
+          <div class="step-title">본공연 라이브 운용</div>
+          <p class="step-desc">페스티벌 · 밴드 실시간 버스킹<br>아티스트 연속 전환 무중단 대응<br>극장 대본 기반 정밀 큐 실행</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02. 콘솔 & 현장 사진 (상단 1장 + 하단 2장) -->
+    <!-- ★ 사진 추가: images 폴더에 work1-1.jpg, work1-2.jpg, work1-3.jpg를 넣으면 자동 표시됩니다 (.JPG 대문자도 자동 인식) -->
+    <section class="sec-block">
+      <div class="sec-kicker">02 · CONSOLE &amp; LIVE FIELD SHOTS</div>
+
+      <div class="photo-slot main">
+        <img data-photo-src="../images/work1-1.jpg" alt="FOH 콘솔 메인 전경" decoding="async">
+        <div class="photo-placeholder">
+          <span class="ph-badge">MAIN PHOTO · ../images/work1-1.jpg</span>
+          <span class="ph-desc">카운트다운 페스타 / 메인 FOH 콘솔 전경 (grandMA3 · MA2)</span>
+        </div>
+        <span class="photo-cap">01 · FOH CONSOLE MAIN</span>
+      </div>
+
+      <div class="photo-grid-2">
+        <div class="photo-slot sub">
+          <img data-photo-src="../images/work1-2.jpg" alt="grandMA3 쇼파일 및 Layout View 화면" loading="lazy" decoding="async">
+          <div class="photo-placeholder">
+            <span class="ph-badge">PHOTO 02 · ../images/work1-2.jpg</span>
+            <span class="ph-desc">grandMA3 — Layout View · Phaser / Recipe 쇼파일 화면</span>
+          </div>
+          <span class="photo-cap">02 · Stage Setup</span>
+        </div>
+
+        <div class="photo-slot sub">
+          <img data-photo-src="../images/work1-3.jpg" alt="잔다리 페스타 grandMA2 라이브 버스킹" loading="lazy" decoding="async">
+          <div class="photo-placeholder">
+            <span class="ph-badge">PHOTO 03 · ../images/work1-3.jpg</span>
+            <span class="ph-desc">grandMA2 — 잔다리 페스타 라이브 버스킹 / 무대 연출 컷</span>
+          </div>
+          <span class="photo-cap">03 · MA2 LIVE BUSKING</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03. 실제 현장 기준 콘솔 운용 역량 (MA3 vs MA2) -->
+    <section class="sec-block">
+      <div class="sec-kicker">03 · CONSOLE CAPABILITY BY FIELD (MA3·MA2)</div>
+      <h2 class="sec-title">실제 현장 기준 콘솔 운용 역량</h2>
+
+      <div class="cap-grid">
+        <!-- 좌측: grandMA3 (카운트다운 페스타 기준) -->
+        <article class="cap-card amber">
+          <div class="cap-top">
+            <span class="pill solid">grandMA3 · 페스티벌 협업 &amp; 오퍼</span>
+            <span class="cap-ex">
+          </div>
+          <div>
+            <h3 class="cap-title">쇼파일 세팅 협업 · 프로그래밍 &amp; 라이브 운용</h3>
+            <div class="cap-env">환경: Full-size · Light · Command Wing XT · onPC + viz-key</div>
+          </div>
+          <div class="cap-divider"></div>
+          <ul class="bullet-list">
+            <li><strong>쇼파일·세팅 협업:</strong> 페스티벌 사전 쇼파일 정리·수정을 보조하며 패치·큐 구조를 파악하고 본공연 운용까지 연결</li>
+            <li><strong>MA3 프로그래밍:</strong> Phaser · Recipe · MATricks 큐 구성 및 멀티인스턴스 범위 선택 등 반복 작업 단축 매크로 활용</li>
+            <li><strong>GDTF &amp; 라이브 대응:</strong> 카운트다운 판타지의 경우 MA3 Node 8 Port 2개를 사용하여 서로 LAN 으로 링크 시켜 마지막에 허브에 광으로 신호 연결하여 SACN으로 사용</li>
+          </ul>
+        </article>
+
+        <!-- 우측: grandMA2 (잔다리 페스타 기준) -->
+        <article class="cap-card">
+          <div class="cap-top">
+            <span class="pill">grandMA2 · 라이브 스테이지 감독</span>
+            <span class="cap-ex">
+          </div>
+          <div>
+            <h3 class="cap-title">스테이지 조명감독 &amp; 즉흥 라이브 버스킹</h3>
+            <div class="cap-env">환경: grandMA2 Command Wing + Fader Wing (개인 세팅 보유)</div>
+          </div>
+          <div class="cap-divider"></div>
+          <ul class="bullet-list">
+            <li><strong>버스킹 페이지 설계:</strong> Color Picker · Position · Beam · Strobe · Speed Master 분리형 라이브 레이아웃 직접 구성</li>
+            <li><strong>연속 팀 전환 대응:</strong> 리허설 시간이 짧은 다수 인디·밴드 라인업에서 곡 분위기와 비트에 맞춘 실시간 버스킹 오퍼레이팅</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04. 하단 3칸 핵심 스펙 바 -->
+    <section class="sec-block" style="margin-bottom:0;">
+      <div class="spec-bar">
+        <div class="spec-item amber">
+          <div class="spec-k">OPERABLE CONSOLES</div>
+          <div class="spec-v">grandMA3 · grandMA2</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-k">PROGRAMMING &amp; CUSTOM</div>
+          <div class="spec-v">Phaser · Recipe · Macro</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-k">LIVE &amp; FIELD</div>
+          <div class="spec-v">라이브 버스킹 · 큐 오퍼레이팅</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 하단 이전/다음 이동 -->
+    <nav class="bottom-nav">
+      <a href="../index.html#sec-profile">
+        <span class="lbl">← 돌아가기</span>
+        <span>WORK 목록</span>
+      </a>
+      <a href="work2.html" class="next">
+        <span class="lbl">다음 항목 →</span>
+        <span>UNIT 02 · 3D Visualizer &amp; Timecode</span>
+      </a>
+    </nav>
+  </main>
+
+<script>
+  /* 사진 칸 자동 로더 (.jpg / .JPG 자동 폴백, 파일 없으면 플레이스홀더 유지) */
+  document.querySelectorAll(".photo-slot img[data-photo-src]").forEach(img => {
+    const primary = img.getAttribute("data-photo-src");
+    const alt = primary.endsWith(".jpg")
+      ? primary.replace(/\.jpg$/, ".JPG")
+      : primary.replace(/\.JPG$/, ".jpg");
+    let triedAlt = false;
+    img.onload = () => {
+      img.style.display = "block";
+      img.parentElement.classList.add("loaded");
+    };
+    img.onerror = () => {
+      if (!triedAlt) {
+        triedAlt = true;
+        img.src = alt;
+      } else {
+        img.style.display = "none";
+      }
+    };
+    img.src = primary;
+  });
+</script>
+</body>
+</html>

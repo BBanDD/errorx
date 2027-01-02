@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>3D Visualizer &amp; Timecode — Capture · Depence R4 · UE5 | 박세환 (PARK SEHWAN)</title>
+<style>
+  :root {
+    --bg: #080809;
+    --surface: rgba(17, 17, 21, 0.86);
+    --surface-amber: rgba(26, 22, 14, 0.90);
+    --nav-bg: rgba(8, 8, 9, 0.86);
+    --text: #f3f3f1;
+    --muted: #a0a0aa;
+    --dim: #6e6e7a;
+    --line: rgba(255, 255, 255, 0.11);
+    --accent: #d9a036;
+    --accent-soft: rgba(217, 160, 54, 0.13);
+    --accent-border: rgba(217, 160, 54, 0.44);
+    --cad: #76afe4;
+    --cad-soft: rgba(118, 175, 228, 0.12);
+    --cad-border: rgba(118, 175, 228, 0.42);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ================= TOPBAR ================= */
+  .topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 62px;
+    padding: 0 40px;
+    background: var(--nav-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 50;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 11px;
+    text-decoration: none; color: var(--text);
+  }
+  .brand-badge {
+    width: 30px; height: 30px; border-radius: 6px;
+    background: var(--text); color: var(--bg);
+    font-size: 11.5px; font-weight: 800; letter-spacing: 0.04em;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-name { font-size: 14.5px; font-weight: 700; }
+  .brand-role { font-size: 12px; color: var(--muted); margin-left: 4px; }
+  .top-nav { display: flex; align-items: center; gap: 22px; }
+  .top-nav a {
+    font-size: 13px; color: var(--muted); text-decoration: none;
+    transition: color 0.2s ease; position: relative;
+  }
+  .top-nav a:hover, .top-nav a.active { color: var(--text); font-weight: 600; }
+  .top-nav a.active::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -6px;
+    height: 1.5px; background: var(--accent);
+  }
+
+  /* ================= PAGE CONTAINER ================= */
+  .page-wrap {
+    position: relative;
+    z-index: 2;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 96px 40px 96px 40px;
+  }
+
+  .back-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12.5px; font-weight: 600; color: var(--accent);
+    text-decoration: none; margin-bottom: 14px;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .back-link:hover { opacity: 0.85; transform: translateX(-2px); }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.07em;
+    padding: 4px 11px; border-radius: 999px;
+    background: var(--accent-soft); border: 1px solid var(--accent-border);
+    color: var(--accent);
+  }
+  .pill.solid {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0b0b0c;
+  }
+  .pill.gray {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: var(--line);
+    color: var(--muted);
+    font-weight: 500;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+  /* ================= HEADER ================= */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .page-title {
+    font-size: clamp(23px, 2.8vw, 31px);
+    font-weight: 800;
+    line-height: 1.26;
+    letter-spacing: -0.02em;
+    margin-top: 9px;
+  }
+  .page-sub {
+    font-size: 13.8px;
+    color: var(--muted);
+    margin-top: 7px;
+    line-height: 1.62;
+  }
+
+  /* ================= BENTO GRID ================= */
+  .bento-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Row 1: Left Hero 3D Render (62%) + Right 2 Stacked Cards (38%) */
+  .bento-row-1 {
+    display: grid;
+    grid-template-columns: 1.62fr 1fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+  .bento-col-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Row 2: CAD Photo + Previs Photo + viz-key Highlight Card */
+  .bento-row-2 {
+    display: grid;
+    grid-template-columns: 0.96fr 0.96fr 1.18fr;
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  /* Row 3: 4 Tool Specialty Chips */
+  .bento-row-3 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+  }
+
+  /* Cards */
+  .bento-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+  .bento-card:hover {
+    border-color: rgba(217, 160, 54, 0.52);
+  }
+  .bento-card.amber {
+    background: linear-gradient(155deg, rgba(217, 160, 54, 0.09) 0%, var(--surface) 64%);
+    border-color: var(--accent-border);
+  }
+  .bento-card.fill { flex: 1; }
+
+  .card-kicker {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-size: 16.5px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.35;
+    margin-bottom: 10px;
+  }
+  .card-title-sm {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .card-desc {
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.58;
+  }
+
+  .bullet-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .bullet-list li {
+    font-size: 12.8px;
+    color: var(--muted);
+    padding-left: 13px;
+    position: relative;
+    line-height: 1.58;
+  }
+  .bullet-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 4.5px;
+    height: 4.5px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .bullet-list li strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .vizkey-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 14px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    background: rgba(8, 8, 10, 0.72);
+    border: 1px solid var(--accent-border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--accent);
+    align-self: flex-start;
+  }
+  .vizkey-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* ================= PHOTO SLOTS ================= */
+  .photo-slot {
+    width: 100%;
+    min-height: 220px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1.5px dashed rgba(217, 160, 54, 0.44);
+    background:
+      radial-gradient(ellipse 65% 85% at 50% 0%, rgba(217, 160, 54, 0.14), transparent 72%),
+      radial-gradient(ellipse 55% 80% at 15% 0%, rgba(118, 175, 228, 0.09), transparent 70%),
+      radial-gradient(ellipse 55% 80% at 85% 0%, rgba(118, 175, 228, 0.09), transparent 70%),
+      rgba(13, 14, 19, 0.94);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .photo-slot.hero {
+    min-height: 310px;
+    height: 100%;
+  }
+  .photo-slot.cad {
+    border-color: var(--cad-border);
+    background:
+      linear-gradient(rgba(118, 175, 228, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(118, 175, 228, 0.06) 1px, transparent 1px),
+      rgba(12, 15, 21, 0.96);
+    background-size: 26px 26px;
+  }
+  .photo-slot.loaded {
+    border-style: solid;
+    border-color: var(--line);
+    background: #0d0d11;
+  }
+  .photo-slot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+  .photo-placeholder {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 20px;
+    text-align: center;
+  }
+  .photo-slot.loaded .photo-placeholder { display: none; }
+  .ph-badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+    padding: 4px 12px;
+    border-radius: 999px;
+  }
+  .photo-slot.cad .ph-badge {
+    color: var(--cad);
+    background: var(--cad-soft);
+    border-color: var(--cad-border);
+  }
+  .ph-desc {
+    font-size: 12.2px;
+    color: var(--muted);
+  }
+  .photo-cap {
+    position: absolute;
+    left: 14px;
+    bottom: 12px;
+    z-index: 3;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    color: rgba(243, 243, 241, 0.88);
+    background: rgba(8, 8, 9, 0.78);
+    backdrop-filter: blur(6px);
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+
+  /* ================= BOTTOM NAV ================= */
+  .bottom-nav {
+    margin-top: 34px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .bottom-nav a {
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 220px;
+    transition: border-color 0.2s ease, color 0.2s ease;
+  }
+  .bottom-nav a.next { text-align: right; }
+  .bottom-nav a .lbl {
+    font-size: 10.5px;
+    color: var(--dim);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .bottom-nav a:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ================= RESPONSIVE ================= */
+  @media (max-width: 1040px) {
+    .bento-row-1, .bento-row-2 { grid-template-columns: 1fr; }
+    .photo-slot.hero { aspect-ratio: 16 / 9; min-height: 240px; }
+    .photo-slot { aspect-ratio: 16 / 9; min-height: 200px; }
+    .bento-row-3 { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 720px) {
+    .topbar { padding: 0 20px; }
+    .brand-role { display: none; }
+    .page-wrap { padding: 84px 20px 76px 20px; }
+    .bento-row-3 { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 540px) {
+    .top-nav { gap: 12px; }
+    .top-nav a { font-size: 12px; }
+    .bottom-nav a { width: 100%; }
+    .bottom-nav a.next { text-align: left; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- 상단 네비게이션 -->
+  <header class="topbar">
+    <a class="brand" href="../index.html#sec-cover">
+      <span class="brand-badge">SH</span>
+      <span class="brand-name">박세환</span>
+      <span class="brand-role">Stage Lighting &amp; Console Operator</span>
+    </a>
+    <nav class="top-nav">
+      <a href="../index.html#sec-profile" class="active">Work</a>
+      <a href="../index.html#sec-career">Career</a>
+      <a href="../index.html#sec-projects">Projects</a>
+      <a href="../index.html#sec-field">Field</a>
+      <a href="../index.html#sec-contact">Contact</a>
+    </nav>
+  </header>
+
+  <main class="page-wrap">
+    <a class="back-link" href="../index.html#sec-profile">← WORK 목록으로</a>
+
+    <!-- 페이지 헤더 -->
+    <div class="page-header">
+      <div>
+        <span class="pill">UNIT 02 // 3D PRE-VIS &amp; TIMECODE STUDIO</span>
+        <h1 class="page-title">3D Visualizer &amp; Timecode — Capture · Depence R4 · UE5</h1>
+        <p class="page-sub">Vectorworks Spotlight 도면 설계부터 grandMA3 viz-key 기반 3D 프리비즈 사전 프로그래밍 · LTC 타임코드 연동까지</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill solid">grandMA3 viz-key</span>
+        <span class="pill solid">Depence R4</span>
+        <span class="pill gray">Capture</span>
+        <span class="pill gray">UE5</span>
+        <span class="pill gray">Vectorworks</span>
+        <span class="pill gray">LTC</span>
+      </div>
+    </div>
+
+    <!-- 벤토 대시보드 본문 -->
+    <div class="bento-stack">
+
+      <!-- ROW 1: 메인 3D 렌더 + 우측 2단 카드 (Vectorworks / LTC) -->
+      <section class="bento-row-1">
+        <!-- ★ images 폴더에 work2-1.jpg를 넣으면 자동 표시됩니다 (.JPG 자동 인식) -->
+        <div class="photo-slot hero">
+          <img data-photo-src="../images/work2-1.jpg" alt="Depence R4 / Capture 3D 무대 시뮬레이션 메인 컷" decoding="async">
+          <div class="photo-placeholder">
+            <span class="ph-badge">MAIN 3D RENDER · ../images/work2-1.jpg</span>
+            <span class="ph-desc">Depence R4 / Capture 3D 무대 시뮬레이션 메인 컷</span>
+          </div>
+          <span class="photo-cap">01 · 3D STAGE PRE-VIS</span>
+        </div>
+
+        <div class="bento-col-stack">
+          <article class="bento-card amber fill">
+            <div class="card-kicker">STAGE CAD &amp; PLOT</div>
+            <h2 class="card-title">Vectorworks Spotlight</h2>
+            <ul class="bullet-list">
+              <li><strong>도면 설계:</strong> 페스티벌·콘서트 2D/3D 트러스 및 기구 배치 플롯(Plot) 제작</li>
+              <li><strong>MVR / GDTF:</strong> 도면 좌표·패치 데이터를 3D 툴과 grandMA3 콘솔로 일괄 연동</li>
+            </ul>
+          </article>
+
+          <article class="bento-card fill">
+            <div class="card-kicker">TIMECODE SYNC</div>
+            <h2 class="card-title">LTC (SMPTE) 타임코드</h2>
+            <ul class="bullet-list">
+              <li><strong>사전 설정:</strong> 음원 트랙에 맞춘 정확한 타임코드 큐(Timecode Show) 자동 실행</li>
+              <li><strong>사전 검증:</strong> 본공연 전 전체 타임코드 러닝 및 큐 타이밍 오프라인 테스트</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ROW 2: CAD 도면 사진 + UE5/viz-key 사진 + grandMA3 viz-key 핵심 카드 -->
+      <section class="bento-row-2">
+        <div class="photo-slot cad">
+          <img data-photo-src="../images/work2-2.jpg" alt="Vectorworks Spotlight 2D/3D 조명 도면" loading="lazy" decoding="async">
+          <div class="photo-placeholder">
+            <span class="ph-badge">PHOTO 02 · ../images/work2-2.jpg</span>
+            <span class="ph-desc">Vectorworks 2D/3D 무대 도면</span>
+          </div>
+          <span class="photo-cap">02 · Vectorworks View</span>
+        </div>
+
+        <div class="photo-slot">
+          <img data-photo-src="../images/work2-3.jpg" alt="grandMA3 viz-key 연동 및 타임코드 사전 프로그래밍" loading="lazy" decoding="async">
+          <div class="photo-placeholder">
+            <span class="ph-badge">PHOTO 03 · ../images/work2-3.jpg</span>
+            <span class="ph-desc">MA3 viz-key / UE5 · 타임코드 사전 프로그래밍</span>
+          </div>
+          <span class="photo-cap">03 · VIZ-KEY / LTC</span>
+        </div>
+
+        <article class="bento-card amber">
+          <div class="card-kicker">GRANDMA3 VIZ-KEY · PRE-PROGRAMMING</div>
+          <h2 class="card-title">MA3 viz-key · 3D 실시간 연동</h2>
+          <ul class="bullet-list">
+            <li><strong>콘솔 없이 풀 파라미터:</strong>  <strong>grandMA3 viz-key</strong>로 MA3 onPC에서 3D 비주얼라이저 전체 파라미터 언락 연동</li>
+            <li><strong>사전 큐 메모리:</strong> Depence R4 · Capture · UE5와 실시간 연결해 포지션·빔·컬러 밸런스를 3D로 선행 프로그래밍</li>
+            <li><strong>현장 리허설 단축:</strong> 셋업 전 쇼파일을 완성해 현장 반입 후 포지션 보정과 디테일 마감에 집중</li>
+          </ul>
+          <div class="vizkey-chip">
+            <span class="vizkey-dot"></span>
+            <span>MA3 onPC + viz-key ↔ Depence R4 / Capture / UE5</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- ROW 3: 4개 툴 핵심 역량 카드 -->
+      <section class="bento-row-3">
+        <article class="bento-card amber">
+          <div class="card-kicker">VECTORWORKS</div>
+          <h3 class="card-title-sm">Spotlight 2D/3D 도면</h3>
+          <p class="card-desc">트러스 구조 · 행잉 플롯 설계 및 MVR 파일 추출</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="card-kicker">DEPENCE R4</div>
+          <h3 class="card-title-sm">고품질 3D 시뮬레이션</h3>
+          <p class="card-desc">대형 페스티벌 스테이지 사전 렌더링 · viz-key 실시간 연동</p>
+        </article>
+
+        <article class="bento-card">
+          <div class="card-kicker">CAPTURE</div>
+          <h3 class="card-title-sm">경량 실시간 프리비즈</h3>
+          <p class="card-desc">빠른 MA3/MA2 패치 검증 · viz-key 기반 사전 큐 메모리</p>
+        </article>
+
+        <article class="bento-card amber">
+          <div class="card-kicker">SMPTE / LTC</div>
+          <h3 class="card-title-sm">오디오 싱크 큐 동기화</h3>
+          <p class="card-desc">LTC · Internal 신호 연동 자동 큐 실행 및 오프라인 검증</p>
+        </article>
+      </section>
+
+    </div>
+
+    <!-- 하단 이전/다음 이동 -->
+    <nav class="bottom-nav">
+      <a href="work1.html">
+        <span class="lbl">← 이전 항목</span>
+        <span>UNIT 01 · Console &amp; Programming</span>
+      </a>
+      <a href="work3.html" class="next">
+        <span class="lbl">다음 항목 →</span>
+        <span>UNIT 03 · Lighting Network &amp; Hardware</span>
+      </a>
+    </nav>
+  </main>
+
+<script>
+  /* 사진 칸 자동 로더 (.jpg / .JPG 자동 폴백, 파일 없으면 플레이스홀더 유지) */
+  document.querySelectorAll(".photo-slot img[data-photo-src]").forEach(img => {
+    const primary = img.getAttribute("data-photo-src");
+    const alt = primary.endsWith(".jpg")
+      ? primary.replace(/\.jpg$/, ".JPG")
+      : primary.replace(/\.JPG$/, ".jpg");
+    let triedAlt = false;
+    img.onload = () => {
+      img.style.display = "block";
+      img.parentElement.classList.add("loaded");
+    };
+    img.onerror = () => {
+      if (!triedAlt) {
+        triedAlt = true;
+        img.src = alt;
+      } else {
+        img.style.display = "none";
+      }
+    };
+    img.src = primary;
+  });
+</script>
+</body>
+</html>
